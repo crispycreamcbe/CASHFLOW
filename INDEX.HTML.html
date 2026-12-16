@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Cashflow</title>
+<style>
+:root{--ink:#172033;--muted:#687386;--line:#e4e9f0;--bg:#f4f7fb;--blue:#2457d6;--green:#16845b;--red:#c44747}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}.page{width:100%;max-width:1600px;margin:0 auto}
+header,.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{margin-bottom:8px}.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.header-actions .add-btn{margin-top:0}.action-save{background:#e8f7f0;border-color:#bce5d2;color:#14734f}.action-clear{background:#fff0f0;border-color:#f0caca;color:#b43d3d}.save-status{min-height:18px;margin:0 0 12px;text-align:right;color:var(--green);font-size:12px}.report-panel{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 18px;box-shadow:0 3px 12px #18274b09}.report-panel.open{display:block}.report-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.report-controls input{width:auto;min-width:160px}.report-table-wrap{overflow-x:auto}.report-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}.report-table th,.report-table td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right}.report-table th{background:#f7f9fc;color:var(--muted);font-size:12px}.report-table th:first-child,.report-table td:first-child{text-align:left}.report-table tfoot{font-weight:bold;background:#f1f5ff}.report-total{font-weight:bold;color:var(--blue)}h1{margin:0;font-size:27px}h2{margin:0;font-size:19px}
+.date-nav{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px}.date-nav button{width:38px;height:38px;border:0;border-radius:8px;background:#edf2ff;color:var(--blue);font-size:24px;cursor:pointer}.date-nav input{border:0;outline:0;font:600 15px Arial;padding:7px}
+.section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #18274b09}.section-head{margin-bottom:16px}
+.tag{font-size:12px;font-weight:bold;color:var(--green);background:#e8f7f0;padding:5px 9px;border-radius:20px}
+.sales-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.sale-row{display:grid;grid-template-columns:1.05fr 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.sale-row.vehicle-row{grid-template-columns:1fr 1.1fr auto 1fr}.sale-name{font-weight:600}.denom-toggle{padding:8px 10px;border:1px solid #cfd8ee;border-radius:9px;background:#f3f6ff;color:#2852a0;font-weight:600;cursor:pointer;font-size:12px}.denom-panel{display:none;grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f9fbff;margin:0 0 8px}.denom-panel.open{display:block}.denom-grid{display:grid;grid-template-columns:repeat(5,minmax(70px,1fr));gap:8px}.denom-item label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}.denom-item input{width:100%;padding:7px}.denom-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-weight:600;font-size:13px}.denom-diff{color:#b45309}.denom-match{color:#16804a}
+input,select{font:15px Arial;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px;width:100%;min-width:0;outline:none}input:focus,select:focus{border-color:#8ba8f5;box-shadow:0 0 0 3px #2457d617}
+.expense-table{width:100%;border-collapse:collapse}.expense-table th{text-align:left;padding:0 7px 10px;font-size:12px;color:var(--muted)}.expense-table td{padding:7px 6px;border-top:1px solid var(--line)}.expense-table td:first-child{padding-left:0}.expense-table td:last-child{padding-right:0}
+.paid-wrap{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px}.paid-wrap input{width:18px;height:18px;accent-color:var(--green)}
+.add-btn{border:1px solid #cbd7f8;background:#f1f5ff;color:var(--blue);padding:10px 14px;border-radius:9px;font-weight:bold;cursor:pointer;margin-top:13px}
+.vendor-tools{display:flex;gap:10px;flex-wrap:wrap}.customer-panel{display:none;margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe}.customer-panel.open{display:block}.customer-add-row{display:flex;gap:9px;max-width:600px;margin-top:10px}.customer-add-row input{flex:1}.customer-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.vendor-panel{display:none;margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe}.vendor-panel.open{display:block}.vendor-add-row{display:flex;gap:9px;max-width:600px;margin-top:10px}.vendor-add-row input{flex:1}.vendor-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.vendor-chip{background:#edf2ff;color:#294b9b;border-radius:20px;padding:6px 10px;font-size:13px}.customer-chip{display:inline-flex;align-items:center;gap:7px;background:#edf2ff;color:#294b9b;border-radius:20px;padding:5px 7px 5px 10px;font-size:13px}.chip-remove{border:0;border-radius:50%;width:19px;height:19px;line-height:17px;padding:0;background:#fff;color:#c44747;font-size:16px;font-weight:bold;cursor:pointer}.chip-remove:hover{background:#ffe4e4}
+.remove-btn{border:0;background:transparent;color:var(--red);font-size:20px;cursor:pointer}.deposit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.deposit-grid label{display:block;font-size:13px;font-weight:bold;color:var(--muted);margin-bottom:7px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.summary-card{border:1px solid var(--line);border-radius:11px;padding:14px;background:#fbfcfe}.summary-card span{display:block;color:var(--muted);font-size:12px;font-weight:bold;margin-bottom:7px}.summary-card strong{font-size:20px;font-variant-numeric:tabular-nums}.income strong,.cash strong{color:var(--green)}.expense strong{color:var(--red)}.balance strong{color:var(--blue)}.hint{color:var(--muted);font-size:12px;margin:12px 0 0}
+@media(max-width:700px){body{padding:13px}.sales-grid{grid-template-columns:1fr}.sale-row.vehicle-row{grid-template-columns:1fr 1fr}.sale-row.vehicle-row .sale-name{grid-column:1/-1}.section{padding:15px}.summary,.deposit-grid{grid-template-columns:1fr 1fr}.table-wrap{overflow-x:auto}.expense-table{min-width:620px}}
+@media(max-width:420px){h1{font-size:23px}.summary,.deposit-grid{grid-template-columns:1fr}}
+@media print{body{background:#fff;padding:0}.page>header,.page>.save-status,.page>.section{display:none!important}.report-panel{display:block!important;border:0;box-shadow:none;padding:0}.report-controls,.report-panel>.hint{display:none!important}.report-table{font-size:10px}.report-table th,.report-table td{padding:5px}}\n.version-label{display:inline-block;margin-left:8px;padding:4px 9px;border-radius:12px;background:#eef2f7;color:#64748b;font-size:11px;font-weight:700;vertical-align:middle;letter-spacing:.3px}
+@media print{body.printing-expenses .page>header,body.printing-expenses .page>.save-status,body.printing-expenses .page>.section,body.printing-expenses #monthlyReportPanel{display:none!important}body.printing-expenses #expenseReportPanel{display:block!important;border:0;box-shadow:none;padding:0}body.printing-expenses #expenseReportPanel .report-controls,body.printing-expenses #expenseReportPanel>.hint{display:none!important}}body.printing-daily-report .page>header,body.printing-daily-report .page>.save-status,body.printing-daily-report .page>.section,body.printing-daily-report #monthlyReportPanel,body.printing-daily-report #expenseReportPanel{display:none!important}
+body.printing-daily-report #dailyReportPanel{display:block!important;border:0;box-shadow:none;padding:0}
+body.printing-daily-report #dailyReportPanel .report-controls,body.printing-daily-report #dailyReportPanel>.hint{display:none!important}
+@media print{body.printing-daily-report .page>header,body.printing-daily-report .page>.save-status,body.printing-daily-report .page>.section,body.printing-daily-report #monthlyReportPanel,body.printing-daily-report #expenseReportPanel{display:none!important}body.printing-daily-report #dailyReportPanel{display:block!important;border:0;box-shadow:none;padding:0}}
+.sale-row[data-sale-id="otherCash"]{grid-template-columns:auto minmax(180px,1fr);column-gap:14px;justify-content:start}
+.sale-row[data-sale-id="otherCash"] .denom-toggle{justify-self:start;width:auto;min-width:180px}
+</style></head><body><div class="page">
+<header><h1>Daily Cashflow</h1> <span class="version-label">V0.1.7</span><div class="header-actions"><div class="date-nav"><button id="prevDay" type="button" aria-label="Previous day">‹</button><input id="cashDate" type="date" aria-label="Cashflow date"><button id="nextDay" type="button" aria-label="Next day">›</button></div><button class="add-btn action-save" type="button" id="saveAll">Save</button><button class="add-btn action-clear" type="button" id="clearDay">Clear</button><button class="add-btn" type="button" id="monthlyReportBtn">Monthly Sales Report</button><button class="add-btn" type="button" id="expenseReportBtn">Expense Monthly Report</button><button class="add-btn" type="button" id="dailyReportBtn">Daily Report</button></div></header><div id="saveStatus" class="save-status" aria-live="polite"></div>
+<section class="report-panel" id="monthlyReportPanel">
+ <div class="section-head"><h2>Monthly Sales Report – Date Wise</h2><span class="tag">SALES SUMMARY</span></div>
+ <div class="report-controls"><label for="reportMonth"><strong>Select Month:</strong></label><input type="month" id="reportMonth"><button class="add-btn" type="button" id="refreshReport" style="margin-top:0">View Report</button><button class="add-btn" type="button" id="printReport" style="margin-top:0">Print Report</button></div>
+ <div id="reportMonthTitle" style="font-weight:bold;margin-bottom:10px"></div>
+ <div class="report-table-wrap"><table class="report-table"><thead><tr id="monthlyReportHeader"><th>Date</th><th>Other Cash</th><th>UPI Sales</th><th>NEFT / Cheque</th><th>Total Sales</th></tr></thead><tbody id="monthlyReportRows"></tbody><tfoot id="monthlyReportFoot"></tfoot></table></div>
+ <p class="hint">Report includes every calendar date in the selected month. Dates without saved sales are shown as ₹0.00.</p>
+</section>
+<section class="report-panel" id="expenseReportPanel">
+ <div class="section-head"><h2>Expense Monthly Report – Vendor Wise</h2><span class="tag">EXPENSE SUMMARY</span></div>
+ <div class="report-controls"><label for="expenseReportMonth"><strong>Select Month:</strong></label><input type="month" id="expenseReportMonth"><button class="add-btn" type="button" id="viewExpenseReport" style="margin-top:0">View Report</button><button class="add-btn" type="button" id="printExpenseReport" style="margin-top:0">Print Report</button></div>
+ <div id="expenseReportTitle" style="font-weight:bold;margin-bottom:10px"></div>
+ <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Vendor Name</th><th>Total Expenses (₹)</th><th>Paid (₹)</th><th>Unpaid (₹)</th></tr></thead><tbody id="expenseReportRows"></tbody><tfoot id="expenseReportFoot"></tfoot></table></div>
+ <p class="hint">Shows the total amount entered for each vendor across all dates in the selected month, with paid and unpaid amounts shown separately.</p>
+</section>
+<section class="report-panel" id="dailyReportPanel">
+ <div class="section-head"><h2>Daily Income &amp; Expense Report</h2><span class="tag">DAILY REPORT</span></div>
+ <div class="report-controls"><button class="add-btn" type="button" id="refreshDailyReport" style="margin-top:0">Refresh Report</button><button class="add-btn" type="button" id="printDailyReport" style="margin-top:0">Print Report</button></div>
+ <div id="dailyReportTitle" style="font-weight:700;margin:10px 0 14px"></div>
+ <h3>Income / Sales</h3>
+ <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Particulars</th><th>Customer</th><th>Amount (₹)</th></tr></thead><tbody id="dailyIncomeRows"></tbody><tfoot id="dailyIncomeFoot"></tfoot></table></div>
+ <h3 style="margin-top:20px">Expenses</h3>
+ <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Vendor Name</th><th>Status</th><th>Amount (₹)</th></tr></thead><tbody id="dailyExpenseRows"></tbody><tfoot id="dailyExpenseFoot"></tfoot></table></div>
+ <div class="summary" style="margin-top:16px">
+  <div class="summary-card income"><span>TOTAL INCOME</span><strong id="dailyReportTotalIncome">₹0.00</strong></div>
+  <div class="summary-card expense"><span>PAID EXPENSES</span><strong id="dailyReportPaid">₹0.00</strong></div>
+  <div class="summary-card expense"><span>UNPAID EXPENSES</span><strong id="dailyReportUnpaid">₹0.00</strong></div>
+  <div class="summary-card balance"><span>NET CASHFLOW</span><strong id="dailyReportNet">₹0.00</strong></div>
+ </div>
+ <p class="hint">This report uses the selected date's current income, sales and expense entries.</p>
+</section>
+<section class="section"><div class="section-head"><h2>Income / Sales</h2><span class="tag">ALL AMOUNTS</span></div><div class="sales-grid" id="salesGrid"></div><div class="vendor-tools"><button class="add-btn" type="button" id="toggleCustomers">View / Add Customer Names</button></div><div class="customer-panel" id="customerPanel"><strong>Customer Name List</strong><div class="customer-add-row"><input id="newCustomerName" type="text" placeholder="Enter new customer name"><button class="add-btn" type="button" id="saveCustomer" style="margin-top:0">＋ Add Customer</button></div><div class="customer-list" id="customerList"></div><p class="hint">Customer names added here will be available in Vehicle Sales 1–4 dropdowns on every date.</p></div></section>
+<section class="section"><div class="section-head"><h2>Expenses</h2><span class="tag" style="color:#b64b4b;background:#fff0f0">PAYABLES</span></div>
+<div class="table-wrap"><table class="expense-table"><thead><tr><th style="width:38%">Vendor Name</th><th style="width:25%">Amount to Pay (₹)</th><th style="width:18%">Paid</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+<div class="vendor-tools"><button class="add-btn" type="button" id="addExpense">＋ Add Expense</button><button class="add-btn" type="button" id="toggleVendors">View / Add Vendor Names</button></div>
+<div class="vendor-panel" id="vendorPanel"><strong>Vendor Name List</strong><div class="vendor-add-row"><input id="newVendorName" type="text" placeholder="Enter new vendor name"><button class="add-btn" type="button" id="saveVendor" style="margin-top:0">＋ Add Vendor</button></div><div class="vendor-list" id="vendorList"></div><p class="hint">Vendor names added here will be available in the Expenses dropdown on every date.</p></div>
+<p class="hint">All expenses are treated as cash payments. Tick the Paid checkbox when the full amount has been paid.</p></section>
+<section class="section"><div class="section-head"><h2>Daily Deposits</h2><span class="tag">DEPOSIT RECORD</span></div>
+<div class="deposit-grid"><div><label for="cashDeposit">Cash deposited into bank (₹)</label><input id="cashDeposit" type="number" min="0" step="0.01" placeholder="0.00"><button class="denom-toggle" type="button" id="cashDepositDenomToggle" style="margin-top:8px">Cash Denomination</button><div class="denom-panel" id="cashDepositDenomPanel"><strong>Cash deposited into bank – Denomination</strong><div class="denom-grid" id="cashDepositDenomGrid"></div><div class="denom-summary"><span>Total counted: <span id="cashDepositDenomTotal">₹0.00</span></span><span>Cash deposited: <span id="cashDepositDenomAmount">₹0.00</span></span><span id="cashDepositDenomDiff" class="denom-diff">Difference: ₹0.00</span></div></div></div><div><label for="chequeDeposit">Cheque deposited (₹)</label><input id="chequeDeposit" type="text" value="₹0.00" readonly></div><div><label for="upiDeposit">UPI deposited / settled (₹)</label><input id="upiDeposit" type="text" value="₹0.00" readonly></div></div>
+<p class="hint">Cheque deposited is automatically taken from NEFT / Cheque Sales, and UPI deposited is automatically taken from UPI Sales.</p></section>
+<section class="section"><div class="section-head"><h2>Daily Summary</h2></div><div class="summary">
+<div class="summary-card income"><span>TOTAL SALES / INCOME</span><strong id="totalIncome">₹0.00</strong></div><div class="summary-card expense"><span>PAID EXPENSES</span><strong id="paidExpenses">₹0.00</strong></div><div class="summary-card expense"><span>UNPAID / PAYABLE</span><strong id="unpaidExpenses">₹0.00</strong></div>
+<div class="summary-card"><span>CASH DEPOSITED</span><strong id="depositTotal">₹0.00</strong></div><div class="summary-card"><span>CHEQUE DEPOSITED</span><strong id="chequeTotal">₹0.00</strong></div><div class="summary-card"><span>UPI SETTLEMENT</span><strong id="upiTotal">₹0.00</strong></div>
+<div class="summary-card cash"><span>CLOSING CASH IN HAND</span><strong id="closingCash">₹0.00</strong></div><div class="summary-card balance"><span>NET CASHFLOW</span><strong id="netCashflow">₹0.00</strong></div></div>
+<p class="hint">Closing cash = total sales / income − paid cash expenses − cash deposited. Opening balance is not included. Data is saved automatically in this browser for each date.</p></section></div>
+<script>
+(()=>{
+const dateInput=document.getElementById('cashDate'),rows=document.getElementById('expenseRows'),sales=[['vehicle1','Vehicle Sales 1'],['vehicle2','Vehicle Sales 2'],['vehicle3','Vehicle Sales 3'],['vehicle4','Vehicle Sales 4'],['otherCash','Other Cash Sales'],['upiSales','UPI Sales'],['neftSales','NEFT / Cheque Sales']],salesGrid=document.getElementById('salesGrid'),dayKey=d=>'daily-cashflow-v3-'+d,vendorKey='daily-cashflow-vendor-master-v1';
+let loading=false,vendors=[],customers=[];const customerKey='daily-cashflow-customer-master-v1';const today=new Date(),dateString=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');dateInput.value=dateString(today);
+sales.forEach(([id,label])=>{const r=document.createElement('div');const vehicle=id.startsWith('vehicle');r.className='sale-row'+(vehicle?' vehicle-row':'');r.dataset.saleId=id;const denominationEnabled=vehicle||id==='otherCash';r.innerHTML=`<div class="sale-name">${label}</div>${vehicle?'<select class="customer-select" aria-label="'+label+' customer"><option value="">Select customer</option></select>':''}${denominationEnabled?'<button type="button" class="denom-toggle" data-denom-toggle="'+id+'">Cash Denomination</button>':''}<input type="number" min="0" step="0.01" class="sale-amount" data-id="${id}" aria-label="${label} amount" placeholder="0.00">${denominationEnabled?'<div class="denom-panel" data-denom-panel="'+id+'"><strong>'+label+' – Cash Denomination</strong><div class="denom-grid">'+[500,200,100,50,20,10,5,2,1].map(v=>'<div class="denom-item"><label>₹'+v+'</label><input type="number" min="0" step="1" class="denom-count" data-value="'+v+'" placeholder="Qty"></div>').join('')+'</div><div class="denom-summary"><span>Total counted: <span class="denom-total">₹0.00</span></span><span>Sales amount: <span class="denom-sale">₹0.00</span></span><span class="denom-diff">Difference: ₹0.00</span></div></div>':''}`;salesGrid.appendChild(r)});
+const num=v=>Number.isFinite(Number(v))?Number(v):0,money=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2}).format(v);
+function renderVendors(){const list=document.getElementById('vendorList');list.innerHTML='';if(!vendors.length){list.textContent='No vendor names added yet.';return}vendors.forEach(n=>{const c=document.createElement('span');c.className='vendor-chip';const label=document.createElement('span');label.textContent=n;const remove=document.createElement('button');remove.type='button';remove.className='chip-remove';remove.textContent='×';remove.title='Remove '+n;remove.setAttribute('aria-label','Remove vendor '+n);remove.addEventListener('click',()=>removeVendor(n));c.append(label,remove);list.appendChild(c)})}
+function removeVendor(name){if(!confirm('Remove vendor "'+name+'" from the vendor list?'))return;vendors=vendors.filter(v=>v!==name);try{localStorage.setItem(vendorKey,JSON.stringify(vendors))}catch(e){}document.querySelectorAll('.vendor-select').forEach(sel=>{const selected=sel.value;refreshVendorSelect(sel,selected===name?'':selected)});renderVendors();save()}
+function renderCustomers(){const list=document.getElementById('customerList');list.innerHTML='';if(!customers.length){list.textContent='No customer names added yet.';return}customers.forEach(n=>{const c=document.createElement('span');c.className='customer-chip';const label=document.createElement('span');label.textContent=n;const remove=document.createElement('button');remove.type='button';remove.className='chip-remove';remove.textContent='×';remove.title='Remove '+n;remove.setAttribute('aria-label','Remove customer '+n);remove.addEventListener('click',()=>removeCustomer(n));c.append(label,remove);list.appendChild(c)})}
+function removeCustomer(name){if(!confirm('Remove customer "'+name+'" from the customer list?'))return;customers=customers.filter(v=>v!==name);try{localStorage.setItem(customerKey,JSON.stringify(customers))}catch(e){}document.querySelectorAll('.customer-select').forEach(sel=>{const selected=sel.value;refreshCustomerSelect(sel,selected===name?'':selected)});renderCustomers();save()}
+function refreshCustomerSelect(select,selected=''){select.innerHTML='<option value="">Select customer</option>';customers.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;select.appendChild(o)});if(selected&&!customers.includes(selected)){const o=document.createElement('option');o.value=selected;o.textContent=selected;select.appendChild(o)}select.value=selected}
+function loadCustomers(){try{customers=JSON.parse(localStorage.getItem(customerKey)||'[]')}catch(e){customers=[]}if(!Array.isArray(customers))customers=[];customers=[...new Set(customers.map(v=>String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));document.querySelectorAll('.customer-select').forEach(sel=>refreshCustomerSelect(sel,sel.value));renderCustomers()}
+function addCustomer(){const input=document.getElementById('newCustomerName'),name=input.value.trim();if(!name){input.focus();return}if(customers.some(v=>v.toLowerCase()===name.toLowerCase())){input.value='';return}customers.push(name);customers.sort((a,b)=>a.localeCompare(b));try{localStorage.setItem(customerKey,JSON.stringify(customers))}catch(e){}document.querySelectorAll('.customer-select').forEach(sel=>{const old=sel.value;refreshCustomerSelect(sel,old)});renderCustomers();input.value='';input.focus()}
+function refreshVendorSelect(select,selected=''){select.innerHTML='<option value="">Select vendor</option>';vendors.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;select.appendChild(o)});if(selected&&!vendors.includes(selected)){const o=document.createElement('option');o.value=selected;o.textContent=selected;select.appendChild(o)}select.value=selected}
+function loadVendors(){try{vendors=JSON.parse(localStorage.getItem(vendorKey)||'[]')}catch(e){vendors=[]}if(!Array.isArray(vendors))vendors=[];vendors=[...new Set(vendors.map(v=>String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));renderVendors()}
+function addVendor(){const input=document.getElementById('newVendorName'),name=input.value.trim();if(!name){input.focus();return}if(vendors.some(v=>v.toLowerCase()===name.toLowerCase())){input.value='';return}vendors.push(name);vendors.sort((a,b)=>a.localeCompare(b));try{localStorage.setItem(vendorKey,JSON.stringify(vendors))}catch(e){}document.querySelectorAll('.vendor-select').forEach(s=>{const old=s.value;refreshVendorSelect(s,old)});renderVendors();input.value='';input.focus()}
+function addRow(d={}){const tr=document.createElement('tr');tr.innerHTML=`<td><select class="vendor-select" aria-label="Select vendor"><option value="">Select vendor</option></select></td><td><input class="payable" type="number" min="0" step="0.01" aria-label="Amount to pay" placeholder="0.00"></td><td><label class="paid-wrap"><input type="checkbox" class="paid"><span>Paid</span></label></td><td><button type="button" class="remove-btn" aria-label="Remove expense">×</button></td>`;
+refreshVendorSelect(tr.querySelector('.vendor-select'),d.vendor||'');tr.querySelector('.payable').value=d.payable??'';tr.querySelector('.paid').checked=!!d.paid;tr.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',save));tr.querySelector('.paid').addEventListener('change',save);tr.querySelector('.remove-btn').addEventListener('click',()=>{tr.remove();save()});rows.appendChild(tr)}
+const denominations=[500,200,100,50,20,10,5,2,1];
+function denominationData(row){const counts={};row.querySelectorAll('.denom-count').forEach(input=>{counts[input.dataset.value]=Math.max(0,Math.floor(num(input.value)))});return counts}
+function updateDenominationSummary(row){
+ const total=[...row.querySelectorAll('.denom-count')].reduce((sum,input)=>{const line=Math.max(0,Math.floor(num(input.value)))*num(input.dataset.value);return sum+line},0);
+ const saleInput=row.querySelector('.sale-amount');
+ if(saleInput && [...row.querySelectorAll('.denom-count')].some(input=>input.value.trim()!=='')) saleInput.value=String(total);
+ const sale=num(saleInput?.value);
+ row.querySelector('.denom-total').textContent=money(total);
+ row.querySelector('.denom-sale').textContent=money(sale);
+ const diff=row.querySelector('.denom-diff');const delta=total-sale;
+ diff.textContent='Difference: '+money(delta);diff.classList.toggle('denom-match',Math.abs(delta)<0.005);diff.classList.toggle('denom-diff',Math.abs(delta)>=0.005);
+}
+function loadDenomination(row,counts={}){
+ row.querySelectorAll('.denom-count').forEach(input=>{input.value=counts?.[input.dataset.value]??''});
+ updateDenominationSummary(row);
+}
+function vehicleDenominationTotal(){
+ return [...document.querySelectorAll('[data-sale-id^="vehicle"] .denom-count, [data-sale-id="otherCash"] .denom-count')].reduce((sum,input)=>sum+Math.max(0,Math.floor(num(input.value)))*Number(input.dataset.value||0),0);
+}
+function vehicleDenominationCounts(){
+ const totals={};denominations.forEach(value=>totals[value]=0);
+ document.querySelectorAll('[data-sale-id^="vehicle"] .denom-count, [data-sale-id="otherCash"] .denom-count').forEach(input=>{
+  const value=String(input.dataset.value);
+  totals[value]=(totals[value]||0)+Math.max(0,Math.floor(num(input.value)));
+ });
+ return totals;
+}
+function hasVehicleDenominationEntry(){
+ return [...document.querySelectorAll('[data-sale-id^="vehicle"] .denom-count, [data-sale-id="otherCash"] .denom-count')].some(input=>input.value.trim()!=='');
+}
+function cashDepositDenominationData(){const counts={};document.querySelectorAll('#cashDepositDenomGrid .denom-count').forEach(input=>{counts[input.dataset.value]=Math.max(0,Math.floor(num(input.value)))});return counts}
+function updateCashDepositDenomination(){
+ const inputs=[...document.querySelectorAll('#cashDepositDenomGrid .denom-count')];
+ const amountInput=document.getElementById('cashDeposit');
+ const vehicleTotal=vehicleDenominationTotal();
+ const vehicleEntry=hasVehicleDenominationEntry();
+ if(vehicleEntry){
+  const combined=vehicleDenominationCounts();
+  inputs.forEach(input=>{
+   input.value=String(combined[input.dataset.value]||0);
+   input.readOnly=true;
+  });
+  amountInput.value=String(vehicleTotal);
+ }else{
+  inputs.forEach(input=>{input.readOnly=false;});
+  if(inputs.some(input=>input.value.trim()!=='')){
+   const bankTotal=inputs.reduce((sum,input)=>sum+Math.max(0,Math.floor(num(input.value)))*Number(input.dataset.value||0),0);
+   amountInput.value=String(bankTotal);
+  }
+ }
+ const displayedTotal=inputs.reduce((sum,input)=>sum+Math.max(0,Math.floor(num(input.value)))*Number(input.dataset.value||0),0);
+ const amount=num(amountInput.value),delta=displayedTotal-amount;
+ document.getElementById('cashDepositDenomTotal').textContent=money(displayedTotal);
+ document.getElementById('cashDepositDenomAmount').textContent=money(amount);
+ const diff=document.getElementById('cashDepositDenomDiff');
+ diff.textContent='Difference: '+money(delta);
+ diff.classList.toggle('denom-match',Math.abs(delta)<0.005);
+ diff.classList.toggle('denom-diff',Math.abs(delta)>=0.005);
+}
+function loadCashDepositDenomination(counts={}){
+ document.querySelectorAll('#cashDepositDenomGrid .denom-count').forEach(input=>{input.value=counts?.[input.dataset.value]??''});
+ updateCashDepositDenomination();
+}
+function collect(){const income={};sales.forEach(([id])=>{const amount=document.querySelector(`.sale-amount[data-id="${id}"]`).value;income[id]=id.startsWith('vehicle')?{amount,customer:document.querySelector(`[data-sale-id="${id}"] .customer-select`).value,denomination:denominationData(document.querySelector(`[data-sale-id="${id}"]`))}:id==='otherCash'?{amount,denomination:denominationData(document.querySelector(`[data-sale-id="${id}"]`))}:amount});return{income,expenses:[...rows.querySelectorAll('tr')].map(tr=>({vendor:tr.querySelector('.vendor-select').value,payable:tr.querySelector('.payable').value,paid:tr.querySelector('.paid').checked})),cashDeposit:document.getElementById('cashDeposit').value,cashDepositDenomination:cashDepositDenominationData()}}
+function summary(){const income=sales.reduce((sum,[id])=>sum+num(document.querySelector(`.sale-amount[data-id="${id}"]`).value),0);let paid=0,unpaid=0;rows.querySelectorAll('tr').forEach(tr=>{const payable=num(tr.querySelector('.payable').value);if(tr.querySelector('.paid').checked)paid+=payable;else unpaid+=Math.max(0,payable)});const cashDep=num(document.getElementById('cashDeposit').value),cheque=num(document.querySelector('.sale-amount[data-id="neftSales"]').value),upi=num(document.querySelector('.sale-amount[data-id="upiSales"]').value),values={totalIncome:income,paidExpenses:paid,unpaidExpenses:unpaid,depositTotal:cashDep,chequeTotal:cheque,upiTotal:upi,closingCash:income-paid-cashDep,netCashflow:income-paid};document.getElementById('chequeDeposit').value=money(cheque);document.getElementById('upiDeposit').value=money(upi);Object.entries(values).forEach(([id,v])=>document.getElementById(id).textContent=money(v))}
+function save(){if(loading||!dateInput.value)return;try{localStorage.setItem(dayKey(dateInput.value),JSON.stringify(collect()))}catch(e){}summary()}
+function load(){loading=true;document.querySelectorAll('.sale-amount').forEach(e=>e.value='');document.querySelectorAll('.denom-count').forEach(e=>e.value='');document.querySelectorAll('.denom-panel').forEach(panel=>panel.classList.remove('open'));rows.innerHTML='';document.getElementById('cashDeposit').value='';document.getElementById('cashDepositDenomPanel').classList.remove('open');loadCashDepositDenomination();let data=null;try{data=JSON.parse(localStorage.getItem(dayKey(dateInput.value))||localStorage.getItem('daily-cashflow-v2-'+dateInput.value)||'null')}catch(e){}if(data){sales.forEach(([id])=>{const entry=data.income?.[id];if(id.startsWith('vehicle')){document.querySelector(`.sale-amount[data-id="${id}"]`).value=typeof entry==='object'?(entry.amount??''):(entry??'');const select=document.querySelector(`[data-sale-id="${id}"] .customer-select`);if(select)refreshCustomerSelect(select,typeof entry==='object'?(entry.customer||''):'');const saleRow=document.querySelector(`[data-sale-id="${id}"]`);if(saleRow)loadDenomination(saleRow,typeof entry==='object'?(entry.denomination||{}):{})}else if(id==='otherCash'){document.querySelector(`.sale-amount[data-id="${id}"]`).value=typeof entry==='object'?(entry.amount??''):(entry??'');const otherRow=document.querySelector(`[data-sale-id="${id}"]`);if(otherRow)loadDenomination(otherRow,typeof entry==='object'?(entry.denomination||{}):{})}else document.querySelector(`.sale-amount[data-id="${id}"]`).value=typeof entry==='object'?(entry.cash??entry.bank??''):(entry??'')});(data.expenses||[]).forEach(addRow);document.getElementById('cashDeposit').value=data.cashDeposit??data.deposit??'';loadCashDepositDenomination(data.cashDepositDenomination||{});if(hasVehicleDenominationEntry()){document.getElementById('cashDeposit').value=String(vehicleDenominationTotal());updateCashDepositDenomination()}}else{addRow();loadCashDepositDenomination()}loading=false;summary()}
+
+function readDayForReport(date){
+ let data=null;
+ try{data=JSON.parse(localStorage.getItem(dayKey(date))||localStorage.getItem('daily-cashflow-v2-'+date)||'null')}catch(e){}
+ const getAmount=id=>{const v=data?.income?.[id];if(v&&typeof v==='object')return num(v.amount??v.cash??v.bank??0);return num(v)};
+ const customerSales={};
+ sales.slice(0,4).forEach(([id])=>{
+  const entry=data?.income?.[id];
+  const amount=getAmount(id);
+  const name=entry&&typeof entry==='object'?(entry.customer||''):'';
+  if(name)customerSales[name]=(customerSales[name]||0)+amount;
+ });
+ const other=[getAmount('otherCashSales'),getAmount('upiSales'),getAmount('neftSales')];
+ return {customerSales,other,total:Object.values(customerSales).reduce((a,b)=>a+b,0)+other.reduce((a,b)=>a+b,0)};
+}
+function renderMonthlyReport(){
+ const month=document.getElementById('reportMonth').value;
+ if(!month)return;
+ const [year,monthNum]=month.split('-').map(Number),days=new Date(year,monthNum,0).getDate();
+ const body=document.getElementById('monthlyReportRows'),foot=document.getElementById('monthlyReportFoot');
+ const header=document.getElementById('monthlyReportHeader');
+ body.innerHTML='';foot.innerHTML='';
+ const customerList=[...new Set(customers)].sort((a,b)=>a.localeCompare(b));
+ header.innerHTML='';
+ ['Date',...customerList,'Other Cash','UPI Sales','NEFT / Cheque','Total Sales'].forEach(label=>{
+  const th=document.createElement('th');th.textContent=label;header.appendChild(th);
+ });
+ const totals=Array(customerList.length+3).fill(0);let grand=0;
+ const fmt=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+ document.getElementById('reportMonthTitle').textContent=new Date(year,monthNum-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})+' – Daily Sales by Customer';
+ for(let day=1;day<=days;day++){
+  const date=year+'-'+String(monthNum).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  const result=readDayForReport(date),tr=document.createElement('tr');
+  const dateCell=document.createElement('td');dateCell.textContent=String(day).padStart(2,'0')+'/'+String(monthNum).padStart(2,'0')+'/'+year;tr.appendChild(dateCell);
+  customerList.forEach((name,i)=>{
+   const td=document.createElement('td');const amount=result.customerSales[name]||0;td.textContent=fmt(amount);totals[i]+=amount;tr.appendChild(td);
+  });
+  result.other.forEach((amount,i)=>{const td=document.createElement('td');td.textContent=fmt(amount);totals[customerList.length+i]+=amount;tr.appendChild(td)});
+  grand+=result.total;const totalCell=document.createElement('td');totalCell.className='report-total';totalCell.textContent=fmt(result.total);tr.appendChild(totalCell);body.appendChild(tr);
+ }
+ const totalRow=document.createElement('tr');const label=document.createElement('td');label.textContent='MONTH TOTAL';totalRow.appendChild(label);
+ totals.forEach(v=>{const td=document.createElement('td');td.textContent=fmt(v);totalRow.appendChild(td)});
+ const grandCell=document.createElement('td');grandCell.className='report-total';grandCell.textContent=fmt(grand);totalRow.appendChild(grandCell);foot.appendChild(totalRow);
+}
+
+function readExpensesForReport(date){
+ let data=null;
+ try{data=JSON.parse(localStorage.getItem(dayKey(date))||localStorage.getItem('daily-cashflow-v2-'+date)||'null')}catch(e){}
+ return Array.isArray(data?.expenses)?data.expenses:[];
+}
+function renderExpenseMonthlyReport(){
+ const month=document.getElementById('expenseReportMonth').value;
+ if(!month)return;
+ const [year,monthNum]=month.split('-').map(Number),days=new Date(year,monthNum,0).getDate();
+ // The vendor master list is the source of report names; each expense is matched
+ // to the selected dropdown value saved on its daily record.
+ const vendorNames=[...new Set(vendors.map(v=>String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const totalsByVendor=new Map(vendorNames.map(name=>[name,{total:0,paid:0,unpaid:0}]));
+ for(let day=1;day<=days;day++){
+  const date=year+'-'+String(monthNum).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  readExpensesForReport(date).forEach(exp=>{
+   const selectedName=String(exp.vendor||'').trim();
+   if(!selectedName)return;
+   const vendor=vendorNames.find(name=>name.toLocaleLowerCase()===selectedName.toLocaleLowerCase());
+   if(!vendor)return;
+   const amount=num(exp.payable??0);
+   const current=totalsByVendor.get(vendor);
+   current.total+=amount;
+   if(exp.paid)current.paid+=amount;else current.unpaid+=amount;
+  });
+ }
+ const body=document.getElementById('expenseReportRows'),foot=document.getElementById('expenseReportFoot');
+ body.innerHTML='';foot.innerHTML='';
+ const fmt=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+ document.getElementById('expenseReportTitle').textContent=new Date(year,monthNum-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})+' – Vendor-wise Expenses';
+ let total=0,paid=0,unpaid=0;
+ if(!vendorNames.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='No vendors in the Vendor Name List.';tr.appendChild(td);body.appendChild(tr)}
+ vendorNames.forEach(vendor=>{
+  const v=totalsByVendor.get(vendor);
+  total+=v.total;paid+=v.paid;unpaid+=v.unpaid;
+  const tr=document.createElement('tr');
+  [vendor,fmt(v.total),fmt(v.paid),fmt(v.unpaid)].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>0)td.style.textAlign='right';tr.appendChild(td)});
+  body.appendChild(tr);
+ });
+ const tr=document.createElement('tr');
+ ['MONTH TOTAL',fmt(total),fmt(paid),fmt(unpaid)].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i>0)td.style.textAlign='right';tr.appendChild(td)});
+ foot.appendChild(tr);
+}
+document.getElementById('expenseReportBtn').addEventListener('click',()=>{
+ save();loadVendors();
+ const panel=document.getElementById('expenseReportPanel');
+ panel.classList.toggle('open');
+ if(panel.classList.contains('open')){
+  document.getElementById('expenseReportMonth').value=dateInput.value.slice(0,7);
+  renderExpenseMonthlyReport();
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+});
+document.getElementById('viewExpenseReport').addEventListener('click',()=>{loadVendors();renderExpenseMonthlyReport()});
+document.getElementById('expenseReportMonth').addEventListener('change',renderExpenseMonthlyReport);
+document.getElementById('printExpenseReport').addEventListener('click',()=>{
+ document.body.classList.add('printing-expenses');
+ renderExpenseMonthlyReport();
+ const salesPanel=document.getElementById('monthlyReportPanel');
+ const expensePanel=document.getElementById('expenseReportPanel');
+ salesPanel.dataset.wasOpen=salesPanel.classList.contains('open')?'1':'0';
+ salesPanel.classList.remove('open');
+ expensePanel.classList.add('open');
+ window.print();
+ document.body.classList.remove('printing-expenses');
+ if(salesPanel.dataset.wasOpen==='1')salesPanel.classList.add('open');
+});
+
+function renderDailyReport(){
+ save();
+ const data=collect(),fmt=v=>money(v),date=dateInput.value;
+ document.getElementById('dailyReportTitle').textContent='Date: '+(date?date.split('-').reverse().join('/'):'');
+ const incomeBody=document.getElementById('dailyIncomeRows'),incomeFoot=document.getElementById('dailyIncomeFoot');
+ const expenseBody=document.getElementById('dailyExpenseRows'),expenseFoot=document.getElementById('dailyExpenseFoot');
+ incomeBody.innerHTML='';incomeFoot.innerHTML='';expenseBody.innerHTML='';expenseFoot.innerHTML='';
+ let incomeTotal=0,paidTotal=0,unpaidTotal=0;
+ const labels={'vehicle1':'Vehicle Sales 1','vehicle2':'Vehicle Sales 2','vehicle3':'Vehicle Sales 3','vehicle4':'Vehicle Sales 4','otherCash':'Other Cash Sales','upiSales':'UPI Sales','neftSales':'NEFT / Cheque Sales'};
+ Object.entries(labels).forEach(([id,label])=>{
+  const entry=data.income[id],amount=entry&&typeof entry==='object'?num(entry.amount):num(entry);
+  const customer=entry&&typeof entry==='object'?(entry.customer||'—'):'—';
+  if(amount!==0){
+   const tr=document.createElement('tr');
+   [label,customer,fmt(amount)].forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===2)td.style.textAlign='right';tr.appendChild(td)});
+   incomeBody.appendChild(tr);
+  }
+  incomeTotal+=amount;
+ });
+ const incomeTotalRow=document.createElement('tr');
+ incomeTotalRow.innerHTML='<th colspan="2">Total Income</th><th style="text-align:right"></th>';
+ incomeTotalRow.lastElementChild.textContent=fmt(incomeTotal);incomeFoot.appendChild(incomeTotalRow);
+ data.expenses.forEach(expense=>{
+  const amount=num(expense.payable);
+  if(amount===0&&!expense.vendor)return;
+  const paid=!!expense.paid;
+  if(paid)paidTotal+=amount;else unpaidTotal+=amount;
+  const tr=document.createElement('tr');
+  [expense.vendor||'—',paid?'Paid':'Unpaid',fmt(amount)].forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;if(index===2)td.style.textAlign='right';tr.appendChild(td)});
+  expenseBody.appendChild(tr);
+ });
+ const expenseTotalRow=document.createElement('tr');
+ expenseTotalRow.innerHTML='<th colspan="2">Total Expenses</th><th style="text-align:right"></th>';
+ expenseTotalRow.lastElementChild.textContent=fmt(paidTotal+unpaidTotal);expenseFoot.appendChild(expenseTotalRow);
+ document.getElementById('dailyReportTotalIncome').textContent=fmt(incomeTotal);
+ document.getElementById('dailyReportPaid').textContent=fmt(paidTotal);
+ document.getElementById('dailyReportUnpaid').textContent=fmt(unpaidTotal);
+ document.getElementById('dailyReportNet').textContent=fmt(incomeTotal-paidTotal);
+}
+document.getElementById('dailyReportBtn').addEventListener('click',()=>{
+ const panel=document.getElementById('dailyReportPanel');panel.classList.toggle('open');
+ if(panel.classList.contains('open')){renderDailyReport();panel.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+document.getElementById('refreshDailyReport').addEventListener('click',renderDailyReport);
+document.getElementById('printDailyReport').addEventListener('click',()=>{
+ renderDailyReport();document.body.classList.add('printing-daily-report');window.print();document.body.classList.remove('printing-daily-report');
+});
+document.getElementById('monthlyReportBtn').addEventListener('click',()=>{
+ save();
+ loadCustomers();
+ const panel=document.getElementById('monthlyReportPanel');
+ panel.classList.toggle('open');
+ if(panel.classList.contains('open')){
+  document.getElementById('reportMonth').value=dateInput.value.slice(0,7);
+  renderMonthlyReport();
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+});
+document.getElementById('refreshReport').addEventListener('click',renderMonthlyReport);
+document.getElementById('reportMonth').addEventListener('change',renderMonthlyReport);
+document.getElementById('printReport').addEventListener('click',()=>{renderMonthlyReport();window.print()});
+
+salesGrid.addEventListener('click',e=>{const btn=e.target.closest('[data-denom-toggle]');if(!btn)return;const panel=salesGrid.querySelector(`[data-denom-panel="${btn.dataset.denomToggle}"]`);if(panel)panel.classList.toggle('open')});
+salesGrid.addEventListener('input',e=>{const row=e.target.closest('.sale-row');if(row&&row.querySelector('.denom-panel'))updateDenominationSummary(row);updateCashDepositDenomination();save()});salesGrid.addEventListener('change',()=>{updateCashDepositDenomination();save()});
+salesGrid.addEventListener('input',save);salesGrid.addEventListener('change',save);document.getElementById('toggleCustomers').addEventListener('click',()=>document.getElementById('customerPanel').classList.toggle('open'));document.getElementById('saveCustomer').addEventListener('click',addCustomer);document.getElementById('newCustomerName').addEventListener('keydown',e=>{if(e.key==='Enter')addCustomer()});document.getElementById('cashDepositDenomGrid').innerHTML=denominations.filter(v=>![5,2,1].includes(v)).map(v=>'<div class="denom-item"><label>₹'+v+'</label><input type="number" min="0" step="1" class="denom-count" data-value="'+v+'" placeholder="Qty"></div>').join('');document.getElementById('cashDepositDenomToggle').addEventListener('click',()=>document.getElementById('cashDepositDenomPanel').classList.toggle('open'));const cashDepositDenomGrid=document.getElementById('cashDepositDenomGrid');const refreshCashDepositDenomination=()=>{updateCashDepositDenomination();save()};cashDepositDenomGrid.addEventListener('input',refreshCashDepositDenomination);cashDepositDenomGrid.addEventListener('change',refreshCashDepositDenomination);cashDepositDenomGrid.addEventListener('keyup',refreshCashDepositDenomination);document.getElementById('cashDeposit').addEventListener('input',()=>{updateCashDepositDenomination();save()});document.getElementById('saveAll').addEventListener('click',()=>{save();document.getElementById('saveStatus').textContent='All data saved for '+dateInput.value;});document.getElementById('clearDay').addEventListener('click',()=>{if(!dateInput.value)return;if(!confirm('Clear all cashflow data for '+dateInput.value+'? Vendor names will be kept.'))return;try{localStorage.removeItem(dayKey(dateInput.value));localStorage.removeItem('daily-cashflow-v2-'+dateInput.value);}catch(e){}loading=true;document.querySelectorAll('.sale-amount').forEach(el=>el.value='');rows.innerHTML='';addRow();document.getElementById('cashDeposit').value='';loadCashDepositDenomination();document.getElementById('cashDepositDenomPanel').classList.remove('open');loading=false;summary();document.getElementById('saveStatus').textContent='Data cleared for '+dateInput.value;});document.getElementById('addExpense').addEventListener('click',()=>{addRow();save()});document.getElementById('toggleVendors').addEventListener('click',()=>document.getElementById('vendorPanel').classList.toggle('open'));document.getElementById('saveVendor').addEventListener('click',addVendor);document.getElementById('newVendorName').addEventListener('keydown',e=>{if(e.key==='Enter')addVendor()});dateInput.addEventListener('change',()=>{document.getElementById('saveStatus').textContent='';load()});function shift(n){const[y,m,d]=dateInput.value.split('-').map(Number),dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+n);dateInput.value=dateString(dt);document.getElementById('saveStatus').textContent='';load()}document.getElementById('prevDay').addEventListener('click',()=>shift(-1));document.getElementById('nextDay').addEventListener('click',()=>shift(1));loadVendors();loadCustomers();load();
+})();
+</script></body></html>
