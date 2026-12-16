@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Cashflow</title>
 <style>
+/* Firebase login gate */
+#loginScreen{min-height:calc(100vh - 48px);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 8px 30px #18274b12}
+.login-card h2{font-size:25px;margin:0 0 7px}.login-card p{color:var(--muted);margin:0 0 22px}.login-card label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
+.login-card button{width:100%;border:0;border-radius:10px;background:var(--blue);color:#fff;padding:12px;font-weight:700;font-size:15px;cursor:pointer;margin-top:18px}
+#loginError{color:#b42318;background:#fff0f0;border-radius:8px;padding:9px 11px;font-size:13px;margin-top:12px;display:none}
+#loginLoading{color:var(--muted);font-size:13px;margin-top:12px;text-align:center}
+#logoutBtn{border:1px solid #f0caca;background:#fff0f0;color:#b43d3d;padding:9px 12px;border-radius:9px;font-weight:bold;cursor:pointer}
+
 :root{--ink:#172033;--muted:#687386;--line:#e4e9f0;--bg:#f4f7fb;--blue:#2457d6;--green:#16845b;--red:#c44747}
 *{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,sans-serif}.page{width:100%;max-width:1600px;margin:0 auto}
 header,.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{margin-bottom:8px}.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.header-actions .add-btn{margin-top:0}.action-save{background:#e8f7f0;border-color:#bce5d2;color:#14734f}.action-clear{background:#fff0f0;border-color:#f0caca;color:#b43d3d}.save-status{min-height:18px;margin:0 0 12px;text-align:right;color:var(--green);font-size:12px}.report-panel{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 18px;box-shadow:0 3px 12px #18274b09}.report-panel.open{display:block}.report-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.report-controls input{width:auto;min-width:160px}.report-table-wrap{overflow-x:auto}.report-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}.report-table th,.report-table td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:right}.report-table th{background:#f7f9fc;color:var(--muted);font-size:12px}.report-table th:first-child,.report-table td:first-child{text-align:left}.report-table tfoot{font-weight:bold;background:#f1f5ff}.report-total{font-weight:bold;color:var(--blue)}h1{margin:0;font-size:27px}h2{margin:0;font-size:19px}
@@ -24,8 +33,20 @@ body.printing-daily-report #dailyReportPanel .report-controls,body.printing-dail
 @media print{body.printing-daily-report .page>header,body.printing-daily-report .page>.save-status,body.printing-daily-report .page>.section,body.printing-daily-report #monthlyReportPanel,body.printing-daily-report #expenseReportPanel{display:none!important}body.printing-daily-report #dailyReportPanel{display:block!important;border:0;box-shadow:none;padding:0}}
 .sale-row[data-sale-id="otherCash"]{grid-template-columns:auto minmax(180px,1fr);column-gap:14px;justify-content:start}
 .sale-row[data-sale-id="otherCash"] .denom-toggle{justify-self:start;width:auto;min-width:180px}
-</style></head><body><div class="page">
-<header><h1>Daily Cashflow</h1> <span class="version-label">V0.2.0</span><div class="header-actions"><div class="date-nav"><button id="prevDay" type="button" aria-label="Previous day">‹</button><input id="cashDate" type="date" aria-label="Cashflow date"><button id="nextDay" type="button" aria-label="Next day">›</button></div><button class="add-btn action-save" type="button" id="saveAll">Save</button><button class="add-btn action-clear" type="button" id="clearDay">Clear</button><button class="add-btn" type="button" id="monthlyReportBtn">Monthly Sales Report</button><button class="add-btn" type="button" id="expenseReportBtn">Expense Monthly Report</button><button class="add-btn" type="button" id="dailyReportBtn">Daily Report</button></div></header><div id="saveStatus" class="save-status" aria-live="polite"></div>
+</style></head><body>
+<div id="loginScreen">
+ <form class="login-card" id="loginForm">
+  <div style="font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.08em;margin-bottom:12px">CRISPY CREAM</div>
+  <h2>Daily Cashflow</h2>
+  <p>Sign in with your authorised account to continue.</p>
+  <label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="Enter your email">
+  <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password">
+  <button id="loginButton" type="submit">Sign in</button>
+  <div id="loginError" role="alert"></div><div id="loginLoading">Secure sign-in powered by Firebase</div>
+ </form>
+</div>
+<div class="page" id="cashflowApp" style="display:none">
+<header><h1>Daily Cashflow</h1> <span class="version-label">V0.2.1</span><div class="header-actions"><div class="date-nav"><button id="prevDay" type="button" aria-label="Previous day">‹</button><input id="cashDate" type="date" aria-label="Cashflow date"><button id="nextDay" type="button" aria-label="Next day">›</button></div><button class="add-btn action-save" type="button" id="saveAll">Save</button><button class="add-btn action-clear" type="button" id="clearDay">Clear</button><button class="add-btn" type="button" id="monthlyReportBtn">Monthly Sales Report</button><button class="add-btn" type="button" id="expenseReportBtn">Expense Monthly Report</button><button class="add-btn" type="button" id="dailyReportBtn">Daily Report</button></div></header><div id="saveStatus" class="save-status" aria-live="polite"></div>
 <section class="report-panel" id="monthlyReportPanel">
  <div class="section-head"><h2>Monthly Sales Report – Date Wise</h2><span class="tag">SALES SUMMARY</span></div>
  <div class="report-controls"><label for="reportMonth"><strong>Select Month:</strong></label><input type="month" id="reportMonth"><button class="add-btn" type="button" id="refreshReport" style="margin-top:0">View Report</button><button class="add-btn" type="button" id="printReport" style="margin-top:0">Print Report</button></div>
@@ -70,6 +91,40 @@ body.printing-daily-report #dailyReportPanel .report-controls,body.printing-dail
 <div class="summary-card"><span>CASH DEPOSITED</span><strong id="depositTotal">₹0.00</strong></div><div class="summary-card"><span>CHEQUE DEPOSITED</span><strong id="chequeTotal">₹0.00</strong></div><div class="summary-card"><span>UPI SETTLEMENT</span><strong id="upiTotal">₹0.00</strong></div>
 <div class="summary-card cash"><span>CLOSING CASH IN HAND</span><strong id="closingCash">₹0.00</strong></div><div class="summary-card balance"><span>NET CASHFLOW</span><strong id="netCashflow">₹0.00</strong></div></div>
 <p class="hint">Closing cash = total sales / income − paid cash expenses − cash deposited. Opening balance is not included. Data is saved automatically in this browser for each date.</p></section></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyBxJGZVMTIKCJDIK0LqM9ZL5pc6gj2ADvI",
+ authDomain:"daily-cashflow-c0590.firebaseapp.com",
+ projectId:"daily-cashflow-c0590",
+ storageBucket:"daily-cashflow-c0590.firebasestorage.app",
+ messagingSenderId:"569192069283",
+ appId:"1:569192069283:web:58effb56d4df2ac5ec2716"
+};
+firebase.initializeApp(firebaseConfig);
+const cashflowAuth=firebase.auth();
+const allowedCashflowUsers=["3VEwlFPQ5jhLhFlJKpj3e2duaIJ2","YHw9VY2gjlerZKtTjXg3BvXkUyX2"];
+const loginForm=document.getElementById('loginForm');
+const loginError=document.getElementById('loginError');
+const loginButton=document.getElementById('loginButton');
+loginForm.addEventListener('submit',async e=>{
+ e.preventDefault();loginError.style.display='none';loginButton.disabled=true;loginButton.textContent='Signing in…';
+ try{await cashflowAuth.signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(),document.getElementById('loginPassword').value)}
+ catch(err){loginError.textContent=err.code==='auth/invalid-credential'?'Incorrect email or password. Please try again.':(err.message||'Unable to sign in.');loginError.style.display='block'}
+ finally{loginButton.disabled=false;loginButton.textContent='Sign in'}
+});
+cashflowAuth.onAuthStateChanged(async user=>{
+ const login=document.getElementById('loginScreen'),app=document.getElementById('cashflowApp');
+ if(user&&allowedCashflowUsers.includes(user.uid)){
+  login.style.display='none';app.style.display='block';
+  if(!document.getElementById('logoutBtn')){const b=document.createElement('button');b.id='logoutBtn';b.type='button';b.textContent='Sign out';b.addEventListener('click',()=>cashflowAuth.signOut());document.querySelector('.header-actions').appendChild(b)}
+ }else{
+  app.style.display='none';login.style.display='flex';
+  if(user){await cashflowAuth.signOut();loginError.textContent='This account is not authorised to access Daily Cashflow.';loginError.style.display='block'}
+ }
+});
+</script>
 <script>
 (()=>{
 const dateInput=document.getElementById('cashDate'),rows=document.getElementById('expenseRows'),sales=[['vehicle1','Vehicle Sales 1'],['vehicle2','Vehicle Sales 2'],['vehicle3','Vehicle Sales 3'],['vehicle4','Vehicle Sales 4'],['otherCash','Other Cash Sales'],['upiSales','UPI Sales'],['neftSales','NEFT / Cheque Sales']],salesGrid=document.getElementById('salesGrid'),dayKey=d=>'daily-cashflow-v3-'+d,vendorKey='daily-cashflow-vendor-master-v1';
