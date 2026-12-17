@@ -151,7 +151,7 @@ tfoot td{font-weight:700;background:#f7f9fb}
 <div id="appShell">
 <div class="account-bar"><span id="signedInAs"></span><button type="button" class="secondary" id="signOutBtn">Sign out</button></div>
 <header>
-<h1>Bakery – Daily Raw Material Consumption <span class="version-number">Version No: 0008</span></h1>
+<h1>Bakery – Daily Raw Material Consumption <span class="version-number">Version No: 0011</span></h1>
 <p class="sub">Enter finished goods production and raw material stock movement. Consumption and BOM variance calculate automatically.</p>
 <div class="toolbar">
   <div class="date-navigation">
@@ -192,25 +192,25 @@ tfoot td{font-weight:700;background:#f7f9fb}
 </section>
 <section class="panel">
 <h2>3. BOM reference</h2>
-<p class="note">Reference coefficients from your first screenshot. Values are raw material quantity per finished product quantity. CRBUN and S300 were not present in the supplied BOM, so their coefficients are currently set to zero until you provide their BOM values.</p>
+<p class="note">Reference coefficients are raw material quantities per finished product quantity. RUSK has been added using the supplied BOM: MAIDA 0.2, SUGAR 0.07, DALDA 0.022 and YEAST 0.01. CRBUN and S300 remain zero where no BOM values were supplied.</p>
 <div class="table-wrap"><table id="bomTable"><thead></thead><tbody></tbody></table></div>
 </section>
 </main>
 <section id="monthlyReport" class="monthly-report" aria-hidden="true"></section>
 </div><!-- appShell -->
 <script>
-const products = ["M150", "M300", "SAND", "WHEAT", "CBUN", "SCBUN", "TBUN", "TBUN 10", "FBUN", "PAV", "PIZZA", "J800", "BBUN", "MINI", "M200", "FB 5X1", "CRBUN", "S300", "W300", "M400", "TBUN 5", "1KG"];
+const products = ["M150", "M300", "SAND", "WHEAT", "CBUN", "SCBUN", "TBUN", "TBUN 10", "FBUN", "PAV", "PIZZA", "J800", "BBUN", "MINI", "M200", "FB 5X1", "CRBUN", "S300", "W300", "M400", "TBUN 5", "1KG", "RUSK"];
 const bom = {
-"MAIDA":[.107143,.2,.28,.216667,.2,.066667,.315789,.263158,.166667,.166667,.2,.571429,.2,.166667,.153846,.131579,0,0,.1625,.266667,.131579,1],
-"ATTA":[0,0,0,.05,0,0,0,0,0,0,0,0,0,0,0,0,0,0,.0375,0,0,0],
-"SUGAR":[.026786,.053846,.028,.026667,.06,.02,.094737,.078947,.05,.016667,.02,.057143,.02,.05,.038462,.039474,0,0,.02,.071795,.039474,.1],
-"SALT":[.001286,.0024,.0048,.004533,.003,.001,.003158,.002632,.0025,.002833,.0034,.009714,.0034,.0025,.001846,.001316,0,0,.0034,.0032,.001316,.017],
-"YEAST":[.004464,.008462,.008,.008333,.006,.002,.007895,.006579,.005,.004167,.005,.014286,.005,.005,.004615,.003289,0,0,.00625,.011282,.003289,.025],
-"CP":[.00075,.001385,.002,.002133,.0016,.000533,.001895,.001579,.001333,.001167,.0014,.004571,.0014,.001333,.001077,.000789,0,0,.0016,.001846,.000789,.007],
-"IMPROVER":[.000214,.0004,.00056,.000533,.0004,.000133,.000316,.000263,.000333,.000333,.0004,.001143,.0004,.000333,.000308,.000132,0,0,.0004,.000533,.000132,.002],
-"GLUTON":[.002679,.006154,.0068,.006667,.004,.001333,.002632,.002193,.003333,.004167,.005,.014286,.005,.003333,.004615,.001096,0,0,.005,.008205,.001096,.025],
-"DALDA":[.001571,.002831,.00384,.003467,.0096,.0032,.005263,.004386,.008,.008,.0096,.008571,.0096,.008,.007385,.002193,0,0,.0026,.003774,.002193,.048],
-"MILKP":[.000357,.000677,0,.000833,.0007,.000233,.001053,.000877,.000583,0,0,0,0,.000583,.005385,.000439,0,0,.000625,.000903,.000439,0]
+"MAIDA":[.107143,.2,.28,.216667,.2,.066667,.315789,.263158,.166667,.166667,.2,.571429,.2,.166667,.153846,.131579,0,0,.1625,.266667,.131579,1,.2],
+"ATTA":[0,0,0,.05,0,0,0,0,0,0,0,0,0,0,0,0,0,0,.0375,0,0,0,0],
+"SUGAR":[.026786,.053846,.028,.026667,.06,.02,.094737,.078947,.05,.016667,.02,.057143,.02,.05,.038462,.039474,0,0,.02,.071795,.039474,.1,.07],
+"SALT":[.001286,.0024,.0048,.004533,.003,.001,.003158,.002632,.0025,.002833,.0034,.009714,.0034,.0025,.001846,.001316,0,0,.0034,.0032,.001316,.017,0],
+"YEAST":[.004464,.008462,.008,.008333,.006,.002,.007895,.006579,.005,.004167,.005,.014286,.005,.005,.004615,.003289,0,0,.00625,.011282,.003289,.025,.01],
+"CP":[.00075,.001385,.002,.002133,.0016,.000533,.001895,.001579,.001333,.001167,.0014,.004571,.0014,.001333,.001077,.000789,0,0,.0016,.001846,.000789,.007,0],
+"IMPROVER":[.000214,.0004,.00056,.000533,.0004,.000133,.000316,.000263,.000333,.000333,.0004,.001143,.0004,.000333,.000308,.000132,0,0,.0004,.000533,.000132,.002,0],
+"GLUTON":[.002679,.006154,.0068,.006667,.004,.001333,.002632,.002193,.003333,.004167,.005,.014286,.005,.003333,.004615,.001096,0,0,.005,.008205,.001096,.025,0],
+"DALDA":[.001571,.002831,.00384,.003467,.0096,.0032,.005263,.004386,.008,.008,.0096,.008571,.0096,.008,.007385,.002193,0,0,.0026,.003774,.002193,.048,.022],
+"MILKP":[.000357,.000677,0,.000833,.0007,.000233,.001053,.000877,.000583,0,0,0,0,.000583,.005385,.000439,0,0,.000625,.000903,.000439,0,0]
 };
 const raw = Object.keys(bom);
 const $ = id => document.getElementById(id);
@@ -347,12 +347,12 @@ async function loadCloudBom(){
  const ref=bomDoc();
  const doc=await ref.get();
  if(doc.exists){
-  const saved=doc.data().values;
-  // Firestore supports arrays of primitives, but not arrays nested inside arrays.
-  // Store the BOM as nested maps keyed by raw material and finished product.
-  if(saved && !Array.isArray(saved) && typeof saved === "object"){
+  const data=doc.data()||{};
+  const savedValues=data.values;
+  // Load existing BOM values by product name so adding a new product never shifts old coefficients.
+  if(savedValues && !Array.isArray(savedValues) && typeof savedValues === "object"){
    raw.forEach(r=>{
-    const row=saved[r];
+    const row=savedValues[r];
     if(row && typeof row === "object" && !Array.isArray(row)){
      products.forEach((product,j)=>{
       if(row[product] !== undefined) bom[r][j]=Number(row[product])||0;
@@ -360,15 +360,35 @@ async function loadCloudBom(){
     }
    });
   }
- }else{
+  // One-time DALDA migration for databases that have not yet received version 2.
+  if(data.daldaMultiplierVersion !== 2){
+   bom.DALDA=bom.DALDA.map(value=>Number(value||0)*2);
+  }
+  // Persist the current product list and all coefficients. This adds RUSK to existing
+  // cloud BOM documents while retaining every existing product's saved coefficient.
   const values={};
   raw.forEach(r=>{
    values[r]={};
    products.forEach((product,j)=>{values[r][product]=Number(bom[r][j])||0;});
   });
-  await ref.set({raw,products,values,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const storedProducts=Array.isArray(data.products)?data.products:[];
+  const needsProductUpdate=products.some(product=>!storedProducts.includes(product));
+  const needsBomValueUpdate=raw.some(r=>!savedValues || !savedValues[r] || typeof savedValues[r] !== "object" || !Object.prototype.hasOwnProperty.call(savedValues[r], "RUSK"));
+  const needsDaldaMigration=data.daldaMultiplierVersion !== 2;
+  if(needsProductUpdate || needsBomValueUpdate || needsDaldaMigration){
+   await ref.set({raw,products,values,daldaMultiplierVersion:2,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  }
+ }else{
+  // First-time setup: save the supplied BOM, including the new RUSK product.
+  const values={};
+  raw.forEach(r=>{
+   values[r]={};
+   products.forEach((product,j)=>{values[r][product]=Number(bom[r][j])||0;});
+  });
+  await ref.set({raw,products,values,daldaMultiplierVersion:2,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
  }
 }
+
 async function saveCurrentEntry(){
  if(!currentUser)throw new Error("You are not signed in. Please sign in again.");
  const date=$("workDate").value;
